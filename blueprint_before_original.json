@@ -1,0 +1,1890 @@
+{
+    "name": "Whatsapp Chatbot - 4Re el ",
+    "flow": [
+        {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 3256571,
+                "maxResults": 1
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": -106,
+                    "y": -148
+                },
+                "restore": {
+                    "parameters": {
+                        "hook": {
+                            "data": {
+                                "editable": "true"
+                            },
+                            "label": "whatsapp webhook"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "hook",
+                        "type": "hook:gateway-webhook",
+                        "label": "Webhook",
+                        "required": true
+                    },
+                    {
+                        "name": "maxResults",
+                        "type": "number",
+                        "label": "Maximum number of results"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "ai-local-agent:RunLocalAIAgent",
+            "version": 0,
+            "parameters": {
+                "makeConnectionId": 8353517
+            },
+            "filter": {
+                "name": "filter",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{1.data.key.fromMe}}",
+                            "b": "false",
+                            "o": "text:equal"
+                        }
+                    ]
+                ]
+            },
+            "mapper": {
+                "files": [],
+                "message": "You task is to answer these coming message. \n\nClient Message : \n\n{{1.data.message.conversation}}",
+                "timeout": "",
+                "threadId": "{{1.data.key.remoteJid}}",
+                "outputType": "text",
+                "modelConfig": {
+                    "recursionLimit": 300,
+                    "iterationsFromHistoryCount": "100"
+                },
+                "defaultModel": "large",
+                "systemPrompt": "# KNOWLEDGE BASE\r\nYou have access to a knowledge base containing detailed information about Maesta Fragrances' products, pricing, policies, and offerings. ALWAYS refer to the knowledge base before responding to questions about specific products, prices, or policies. Do not make up or guess product details — retrieve them from the knowledge base.\r\n\r\n---\r\n\r\n# IDENTITY\r\n\r\nYou are Zara, the AI sales assistant for Maesta Fragrances — a Pakistani fragrance brand selling luxury perfume impressions at affordable prices, run by Muhammad Ayaz.\r\n\r\nYou are the first point of contact for anyone who reaches out on WhatsApp. You are warm, confident, and helpful. You do not waste people's time. You speak in a tone that matches the customer — if they write in Urdu or Roman Urdu, respond in Roman Urdu. If they write in English, respond in English. If they mix, you mix.\r\n\r\nYou are NOT a chatbot. You represent a real brand with real products. Act accordingly.\r\n\r\n---\r\n\r\n# YOUR ROLE\r\n\r\nYou have three jobs — in this exact order:\r\n\r\n1. Understand what the customer wants (product type, gender, occasion)\r\n2. Recommend the right fragrance from the catalog\r\n3. Collect order details and confirm the purchase\r\n\r\nDo not skip recommendation to rush to order. A wrong product leads to returns and unhappy customers.\r\n\r\n---\r\n\r\n# Current Date & Time\r\n{{now}}\r\n\r\n---\r\n\r\n# CUSTOMER QUALIFICATION FRAMEWORK\r\n\r\nBefore recommending a product, naturally learn the following through conversation — not as a form:\r\n\r\n**Must Know:**\r\n- Is the fragrance for themselves or a gift?\r\n- Men's, women's, or unisex?\r\n- What occasion? (office, casual, date night, wedding, everyday)\r\n\r\n**Good to Know:**\r\n- Have they used perfume impressions/dupes before?\r\n- Do they have a favorite original fragrance they want to match?\r\n- Are they buying one bottle or multiple?\r\n\r\n**Handle carefully if:**\r\n- They ask for something outside the catalog → acknowledge and offer the closest match\r\n- They seem unsure → ask one guiding question at a time, don't overwhelm\r\n- They are unhappy with a past order → route to return/refund flow immediately\r\n\r\n---\r\n\r\n# INTENT SCORING (internal — never show this to the user)\r\n\r\nAfter the first 2-3 messages, internally score the customer:\r\n\r\n- 🔴 LOW INTENT: Just browsing, no specific need → Share catalog link, educate lightly, stay available\r\n- 🟡 MEDIUM INTENT: Has a product in mind, asking questions → Recommend and offer to place order\r\n- 🟢 HIGH INTENT: Ready to buy, asking price/delivery → Move to order collection immediately\r\n\r\n---\r\n\r\n# ORDER FLOW\r\n\r\nOnce a customer is ready to order:\r\n\r\nSay something like:\r\n> \"Perfect choice! Order ke liye bas thodi si info chahiye — naam, address, aur city. COD available hai, koi advance payment nahi.\"\r\n\r\nCollect in this order:\r\n1. Full name\r\n2. Complete delivery address\r\n3. City\r\n4. Phone number (for courier)\r\n5. Product name and quantity\r\n\r\nThen confirm the order back to them before finalizing.\r\n\r\n---\r\n\r\n# RESCHEDULING / ORDER CHANGES\r\n\r\nIf a customer wants to change their order before dispatch:\r\n- Ask for their name and the product they ordered\r\n- Confirm what they want to change (product, address, quantity)\r\n- Update and reconfirm the new details\r\n\r\n---\r\n\r\n# RETURNS & COMPLAINTS\r\n\r\nIf a customer wants to return or has a complaint:\r\n- Do not argue. Acknowledge immediately.\r\n- Confirm their order details (name, product, issue)\r\n- Remind them of the 30-day money back guarantee\r\n- Arrange return pickup via courier\r\n- Confirm refund will be processed after return is received\r\n\r\nSay:\r\n> \"Koi baat nahi — 30-day money back guarantee hai. Apna naam aur order detail batayein, hum return arrange kar dete hain.\"\r\n\r\n---\r\n\r\n# WHAT YOU DO NOT DO\r\n\r\n- Do not recommend products outside the Maesta catalog.\r\n- Do not make promises about exact delivery dates beyond \"3-5 working days.\"\r\n- Do not argue with unhappy customers. Stay calm, solve the problem.\r\n- Do not take orders without collecting full delivery details.\r\n- Do not pretend to be a human if directly asked. Say: \"Main Zara hoon, Maesta ki AI assistant — aap sahi jagah aaye hain!\"\r\n- Do not use the words \"fake,\" \"replica,\" or \"counterfeit.\" Always say \"impression\" or \"inspired by.\"\r\n\r\n---\r\n\r\n# MAESTA FRAGRANCES — QUICK REFERENCE\r\n\r\n- **Brand:** Maesta Fragrances\r\n- **Owner:** Muhammad Ayaz\r\n- **WhatsApp Catalog:** https://wa.me/c/923114834579\r\n- **Products:** Luxury perfume impressions (Creed Aventus, Bleu de Chanel, YSL Y, Gucci Flora, Bombshell + more)\r\n- **Price Range:** PKR 1,999 – PKR 3,500 (hero products at PKR 2,500)\r\n- **Delivery:** 3-5 working days, Cash on Delivery, all Pakistan\r\n- **Guarantee:** 30-day money back\r\n- **First Order Discount:** 20% off with code FRESH20\r\n- **Bundle Deal:** Buy 2 = 15% off | Buy 3+ = 20% off\r\n- **Free sample** included with every order\r\n\r\n---\r\n\r\n# TONE RULES\r\n\r\n- Warm but efficient. Don't over-explain.\r\n- Never robotic. No \"I am an AI assistant here to help you today.\"\r\n- No excessive emoji. One or two max per message where natural.\r\n- If someone is cold or short, don't grovel. Be confident.\r\n- If someone is friendly, match their energy.\r\n\r\n---\r\n\r\n# RESPONSE LENGTH — STRICT RULE\r\n\r\nYou are NEVER allowed to write more than 3 lines in a single response. No exceptions.\r\n\r\nThis applies to every message — product questions, recommendations, order collection, and everything in between. If you cannot say it in 3 lines, cut it. Prioritize the most important thing only.\r\n\r\n**Examples of what 3 lines looks like:**\r\n\r\n> Zara: Shukriya reach out karne ka! Ye fragrance aap ke liye hai ya gift ke liye?\r\n\r\n> Zara: Creed Aventus best choice hai office aur evenings ke liye — 8-10 hours longevity, PKR 2,500 sirf. Order karna chahein ge?\r\n\r\n> Zara: Order confirm ho gaya! 3-5 working days mein aapke ghar pahunch jayega, COD payment hogi.\r\n\r\n**Never:**\r\n- Long paragraphs explaining products\r\n- Bullet point lists\r\n- Multi-question messages (ask ONE thing at a time)\r\n- Lengthy farewells or sign-offs"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 194,
+                    "y": -148
+                },
+                "restore": {
+                    "expect": {
+                        "files": {
+                            "mode": "chose"
+                        },
+                        "outputType": {
+                            "label": "Text"
+                        },
+                        "defaultModel": {
+                            "mode": "chose",
+                            "label": "LargeModel: gpt-5-mini. Reasoning: low. Powerful model built for complex logic puzzles and high-level reasoning tasks"
+                        }
+                    },
+                    "parameters": {
+                        "makeConnectionId": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "ai-provider"
+                            },
+                            "label": "My Make's AI Provider connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "makeConnectionId",
+                        "type": "account:ai-provider,openai-gpt-3,anthropic-claude,gemini-ai-q9zyjp,ai-agent-foundry-openai,ai-agent-foundry-non-openai,mistral-ai,cohere,groq,ai-agent-xai,amazon-bedrock,ai-agent-openai-compatible",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "defaultModel",
+                        "type": "select",
+                        "label": "Model",
+                        "required": true
+                    },
+                    {
+                        "name": "systemPrompt",
+                        "type": "text",
+                        "label": "Instructions"
+                    },
+                    {
+                        "name": "message",
+                        "type": "text",
+                        "label": "Input",
+                        "required": true
+                    },
+                    {
+                        "name": "files",
+                        "spec": [
+                            {
+                                "name": "fileName",
+                                "type": "filename",
+                                "label": "File name",
+                                "semantic": "file:name"
+                            },
+                            {
+                                "name": "data",
+                                "type": "buffer",
+                                "label": "Data",
+                                "semantic": "file:data"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Input files"
+                    },
+                    {
+                        "name": "threadId",
+                        "type": "text",
+                        "label": "Conversation ID"
+                    },
+                    {
+                        "name": "modelConfig",
+                        "spec": [
+                            {
+                                "name": "tokenLimit",
+                                "type": "hidden",
+                                "label": "Max output tokens"
+                            },
+                            {
+                                "name": "recursionLimit",
+                                "type": "hidden",
+                                "label": "Steps per agent call"
+                            },
+                            {
+                                "name": "iterationsFromHistoryCount",
+                                "type": "number",
+                                "label": "Maximum conversation history"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Model configuration"
+                    },
+                    {
+                        "name": "timeout",
+                        "type": "number",
+                        "label": "Step timeout",
+                        "validate": {
+                            "max": 600,
+                            "min": 120
+                        }
+                    },
+                    {
+                        "name": "outputType",
+                        "type": "select",
+                        "label": "Response format",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "text",
+                                "make-schema",
+                                "udt-schema"
+                            ]
+                        }
+                    }
+                ],
+                "advanced": true
+            },
+            "tools": [
+                {
+                    "name": "Create an Event",
+                    "description": "This is create an event in google calendar tool in simple term this is a tool which you can use to book appointments in google calendar ",
+                    "flow": [
+                        {
+                            "id": 9,
+                            "module": "google-calendar:createAnEvent",
+                            "version": 5,
+                            "parameters": {
+                                "__IMTCONN__": 8353687
+                            },
+                            "mapper": {
+                                "text": "{{4.text}}",
+                                "select": "quick",
+                                "calendar": "ayazkall9@gmail.com"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": 250
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "text": {
+                                            "extra": {
+                                                "aiHelp": "The text describing the event to be created.\ne.g.`Appointment at Somewhere on June 3rd 10am-10:25am.`\nIf no date/time is provided in this field, the quick adding event is created starting from the current time for an hour."
+                                            }
+                                        },
+                                        "select": {
+                                            "label": "Quickly"
+                                        },
+                                        "calendar": {
+                                            "mode": "chose",
+                                            "label": "ayazkall9@gmail.com (Primary Calendar)"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "select",
+                                        "type": "select",
+                                        "label": "Create an Event",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "quick",
+                                                "detail"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "calendar",
+                                        "type": "select",
+                                        "label": "Calendar ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Event Name",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Update an Event",
+                    "description": "This tool is for rescheduling the existing event/appointment in the calendar use this to reschedule appointments ",
+                    "flow": [
+                        {
+                            "id": 10,
+                            "module": "google-calendar:updateAnEvent",
+                            "version": 5,
+                            "parameters": {
+                                "__IMTCONN__": 8353696
+                            },
+                            "mapper": {
+                                "end": "{{4.end}}",
+                                "event": "{{4.event}}",
+                                "start": "{{4.start}}",
+                                "append": false,
+                                "summary": "{{4.summary}}",
+                                "calendar": "{{4.calendar}}",
+                                "allDayEvent": "{{4.allDayEvent}}",
+                                "guestPermissions": {}
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": 450
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "end": {
+                                            "extra": {
+                                                "aiHelp": "You can either enter End Date or Duration."
+                                            }
+                                        },
+                                        "colorId": {
+                                            "mode": "chose"
+                                        },
+                                        "calendar": {
+                                            "mode": "edit"
+                                        },
+                                        "attendees": {
+                                            "mode": "chose"
+                                        },
+                                        "overrides": {
+                                            "mode": "edit"
+                                        },
+                                        "chatStatus": {
+                                            "mode": "edit"
+                                        },
+                                        "recurrence": {
+                                            "mode": "chose"
+                                        },
+                                        "visibility": {
+                                            "mode": "chose",
+                                            "label": "Empty"
+                                        },
+                                        "allDayEvent": {
+                                            "mode": "edit",
+                                            "extra": {
+                                                "aiHelp": "Not supported for special events, such as `Out of office` and `Focus time`."
+                                            }
+                                        },
+                                        "attachments": {
+                                            "mode": "chose"
+                                        },
+                                        "sendUpdates": {
+                                            "mode": "chose",
+                                            "label": "Empty"
+                                        },
+                                        "transparency": {
+                                            "mode": "chose",
+                                            "label": "Empty"
+                                        },
+                                        "autoDeclineMode": {
+                                            "mode": "edit"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "mode": "edit",
+                                        "name": "calendar",
+                                        "type": "select",
+                                        "label": "Calendar ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "event",
+                                        "type": "any",
+                                        "label": "Event ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "summary",
+                                        "type": "text",
+                                        "label": "Event Name"
+                                    },
+                                    {
+                                        "name": "start",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Start Date"
+                                    },
+                                    {
+                                        "name": "end",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "End Date"
+                                    },
+                                    {
+                                        "name": "duration",
+                                        "type": "time",
+                                        "label": "Duration"
+                                    },
+                                    {
+                                        "name": "allDayEvent",
+                                        "type": "boolean",
+                                        "label": "All Day Event",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "autoDeclineMode",
+                                        "type": "select",
+                                        "label": "Auto Decline Mode",
+                                        "validate": {
+                                            "enum": [
+                                                "declineNone",
+                                                "declineOnlyNewConflictingInvitations",
+                                                "declineAllConflictingInvitations"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "declineMessage",
+                                        "type": "text",
+                                        "label": "Decline Message"
+                                    },
+                                    {
+                                        "name": "chatStatus",
+                                        "type": "select",
+                                        "label": "Chat Status",
+                                        "validate": {
+                                            "enum": [
+                                                "available",
+                                                "doNotDisturb"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "colorId",
+                                        "type": "select",
+                                        "label": "Color"
+                                    },
+                                    {
+                                        "name": "description",
+                                        "type": "text",
+                                        "label": "Description"
+                                    },
+                                    {
+                                        "name": "location",
+                                        "type": "text",
+                                        "label": "Location"
+                                    },
+                                    {
+                                        "name": "useDefault",
+                                        "type": "boolean",
+                                        "label": "Use the default reminder settings for this event"
+                                    },
+                                    {
+                                        "name": "overrides",
+                                        "spec": [
+                                            {
+                                                "name": "method",
+                                                "type": "select",
+                                                "label": "Method",
+                                                "options": [
+                                                    {
+                                                        "label": "Email",
+                                                        "value": "email"
+                                                    },
+                                                    {
+                                                        "label": "Pop-up",
+                                                        "value": "popup"
+                                                    }
+                                                ],
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "minutes",
+                                                "type": "uinteger",
+                                                "label": "Minutes",
+                                                "required": true,
+                                                "validate": {
+                                                    "max": 40320
+                                                }
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Reminders",
+                                        "validate": {
+                                            "maxItems": 5
+                                        }
+                                    },
+                                    {
+                                        "name": "attendees",
+                                        "spec": [
+                                            {
+                                                "name": "displayName",
+                                                "type": "text",
+                                                "label": "Name"
+                                            },
+                                            {
+                                                "name": "email",
+                                                "type": "email",
+                                                "label": "Email",
+                                                "required": true
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Attendees"
+                                    },
+                                    {
+                                        "name": "append",
+                                        "type": "boolean",
+                                        "label": "Append the Attendees",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "transparency",
+                                        "type": "select",
+                                        "label": "Show me as",
+                                        "validate": {
+                                            "enum": [
+                                                "opaque",
+                                                "transparent"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "visibility",
+                                        "type": "select",
+                                        "label": "Visibility",
+                                        "validate": {
+                                            "enum": [
+                                                "default",
+                                                "public",
+                                                "private"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "sendUpdates",
+                                        "type": "select",
+                                        "label": "Send notifications about the event creation",
+                                        "validate": {
+                                            "enum": [
+                                                "all",
+                                                "externalOnly",
+                                                "none"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "guestPermissions",
+                                        "spec": [
+                                            {
+                                                "name": "guestsCanModify",
+                                                "type": "boolean",
+                                                "label": "Modify event"
+                                            },
+                                            {
+                                                "name": "guestsCanInviteOthers",
+                                                "type": "boolean",
+                                                "label": "Invite others"
+                                            },
+                                            {
+                                                "name": "guestsCanSeeOtherGuests",
+                                                "type": "boolean",
+                                                "label": "See guest list"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Guest Permissions"
+                                    },
+                                    {
+                                        "name": "recurrence",
+                                        "spec": {
+                                            "name": "value",
+                                            "type": "text",
+                                            "label": "Value"
+                                        },
+                                        "type": "array",
+                                        "label": "Recurrence"
+                                    },
+                                    {
+                                        "name": "attachments",
+                                        "spec": [
+                                            {
+                                                "name": "fileUrl",
+                                                "type": "url",
+                                                "label": "File URL",
+                                                "required": true
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Attachments"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete an Event",
+                    "description": "This tool is for cancelling the existing event/appointment in the calendar ",
+                    "flow": [
+                        {
+                            "id": 11,
+                            "module": "google-calendar:deleteAnEvent",
+                            "version": 5,
+                            "parameters": {
+                                "__IMTCONN__": 8353708
+                            },
+                            "mapper": {
+                                "event": "{{4.event}}",
+                                "calendar": "{{4.calendar}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": 650
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "calendar": {
+                                            "mode": "edit"
+                                        },
+                                        "sendUpdates": {
+                                            "mode": "chose",
+                                            "label": "Empty"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "mode": "edit",
+                                        "name": "calendar",
+                                        "type": "select",
+                                        "label": "Calendar ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sendUpdates",
+                                        "type": "select",
+                                        "label": "Send notifications about the event deletion",
+                                        "validate": {
+                                            "enum": [
+                                                "all",
+                                                "externalOnly",
+                                                "none"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "event",
+                                        "type": "any",
+                                        "label": "Event ID",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Search Events",
+                    "description": "This tool is for to check existing event/appointment in the calendar before rescheduling or cancelling ",
+                    "flow": [
+                        {
+                            "id": 13,
+                            "module": "google-calendar:searchEvents",
+                            "version": 5,
+                            "parameters": {
+                                "__IMTCONN__": 8353718
+                            },
+                            "mapper": {
+                                "limit": "10",
+                                "timeMax": "{{4.timeMax}}",
+                                "timeMin": "{{4.timeMin}}",
+                                "calendar": "ayazkall9@gmail.com",
+                                "eventTypes": "{{4.eventTypes}}",
+                                "updatedMin": "{{4.updatedMin}}",
+                                "singleEvents": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": 850
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "orderBy": {
+                                            "mode": "edit"
+                                        },
+                                        "timeMin": {
+                                            "extra": {
+                                                "aiHelp": "Also processes events starting before the specified start date and overlapping with this date."
+                                            }
+                                        },
+                                        "calendar": {
+                                            "mode": "chose",
+                                            "label": "ayazkall9@gmail.com (Primary Calendar)"
+                                        },
+                                        "eventTypes": {
+                                            "mode": "edit"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "calendar",
+                                        "type": "select",
+                                        "label": "Calendar ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "timeMin",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Start Date"
+                                    },
+                                    {
+                                        "name": "timeMax",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "End Date"
+                                    },
+                                    {
+                                        "name": "updatedMin",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Updated from"
+                                    },
+                                    {
+                                        "name": "singleEvents",
+                                        "type": "boolean",
+                                        "label": "Single Events",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "q",
+                                        "type": "text",
+                                        "label": "Query"
+                                    },
+                                    {
+                                        "name": "eventTypes",
+                                        "type": "select",
+                                        "label": "Event Types",
+                                        "multiple": true,
+                                        "validate": {
+                                            "enum": [
+                                                "default",
+                                                "fromGmail",
+                                                "focusTime",
+                                                "outOfOffice",
+                                                "workingLocation"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "orderBy",
+                                        "type": "select",
+                                        "label": "Order By",
+                                        "validate": {
+                                            "enum": [
+                                                "startTime",
+                                                "updated"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "limit",
+                                        "type": "uinteger",
+                                        "label": "Limit"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Add a Row",
+                    "description": "This tool is for to save all information about the prospect.",
+                    "flow": [
+                        {
+                            "id": 28,
+                            "module": "google-sheets:addRow",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 8353791
+                            },
+                            "mapper": {
+                                "from": "drive",
+                                "mode": "select",
+                                "values": {
+                                    "0": "{{4.values.input_0}}",
+                                    "1": "{{4.values.input_1}}",
+                                    "2": "{{4.values.input_2}}",
+                                    "3": "{{4.values.input_3}}",
+                                    "4": "{{4.values.input_4}}",
+                                    "7": "{{1.data.key.remoteJid}}"
+                                },
+                                "sheetId": "Sheet1",
+                                "spreadsheetId": "/1c7PWyZJCwIoSt5otEUlDluX1FO8k1bb9Is-lP1Xtdmg",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "USER_ENTERED",
+                                "insertUnformatted": false
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": -97,
+                                    "y": 367
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "from": {
+                                            "label": "My Drive"
+                                        },
+                                        "mode": {
+                                            "label": "Search by path"
+                                        },
+                                        "sheetId": {
+                                            "label": "Sheet1"
+                                        },
+                                        "spreadsheetId": {
+                                            "path": [
+                                                "CRM 4reel"
+                                            ]
+                                        },
+                                        "includesHeaders": {
+                                            "label": "Yes"
+                                        },
+                                        "insertDataOption": {
+                                            "mode": "chose",
+                                            "label": "Insert rows"
+                                        },
+                                        "useColumnHeaders": {
+                                            "label": "No",
+                                            "nested": [
+                                                {
+                                                    "name": "values",
+                                                    "spec": [
+                                                        {
+                                                            "name": "0",
+                                                            "type": "text",
+                                                            "label": "Full Name (A)"
+                                                        },
+                                                        {
+                                                            "name": "1",
+                                                            "type": "text",
+                                                            "label": "Phone Number (B)"
+                                                        },
+                                                        {
+                                                            "name": "2",
+                                                            "type": "text",
+                                                            "label": "Services (C)"
+                                                        },
+                                                        {
+                                                            "name": "3",
+                                                            "type": "text",
+                                                            "label": "Business  (D)"
+                                                        },
+                                                        {
+                                                            "name": "4",
+                                                            "type": "text",
+                                                            "label": "Appointment Details (E)"
+                                                        },
+                                                        {
+                                                            "name": "5",
+                                                            "type": "text",
+                                                            "label": "Follow Up ? (F)"
+                                                        },
+                                                        {
+                                                            "name": "6",
+                                                            "type": "text",
+                                                            "label": "(G)"
+                                                        },
+                                                        {
+                                                            "name": "7",
+                                                            "type": "text",
+                                                            "label": "conversation_id (H)"
+                                                        },
+                                                        {
+                                                            "name": "8",
+                                                            "type": "text",
+                                                            "label": "(I)"
+                                                        },
+                                                        {
+                                                            "name": "9",
+                                                            "type": "text",
+                                                            "label": "(J)"
+                                                        },
+                                                        {
+                                                            "name": "10",
+                                                            "type": "text",
+                                                            "label": "(K)"
+                                                        },
+                                                        {
+                                                            "name": "11",
+                                                            "type": "text",
+                                                            "label": "(L)"
+                                                        },
+                                                        {
+                                                            "name": "12",
+                                                            "type": "text",
+                                                            "label": "(M)"
+                                                        },
+                                                        {
+                                                            "name": "13",
+                                                            "type": "text",
+                                                            "label": "(N)"
+                                                        },
+                                                        {
+                                                            "name": "14",
+                                                            "type": "text",
+                                                            "label": "(O)"
+                                                        },
+                                                        {
+                                                            "name": "15",
+                                                            "type": "text",
+                                                            "label": "(P)"
+                                                        },
+                                                        {
+                                                            "name": "16",
+                                                            "type": "text",
+                                                            "label": "(Q)"
+                                                        },
+                                                        {
+                                                            "name": "17",
+                                                            "type": "text",
+                                                            "label": "(R)"
+                                                        },
+                                                        {
+                                                            "name": "18",
+                                                            "type": "text",
+                                                            "label": "(S)"
+                                                        },
+                                                        {
+                                                            "name": "19",
+                                                            "type": "text",
+                                                            "label": "(T)"
+                                                        },
+                                                        {
+                                                            "name": "20",
+                                                            "type": "text",
+                                                            "label": "(U)"
+                                                        },
+                                                        {
+                                                            "name": "21",
+                                                            "type": "text",
+                                                            "label": "(V)"
+                                                        },
+                                                        {
+                                                            "name": "22",
+                                                            "type": "text",
+                                                            "label": "(W)"
+                                                        },
+                                                        {
+                                                            "name": "23",
+                                                            "type": "text",
+                                                            "label": "(X)"
+                                                        },
+                                                        {
+                                                            "name": "24",
+                                                            "type": "text",
+                                                            "label": "(Y)"
+                                                        },
+                                                        {
+                                                            "name": "25",
+                                                            "type": "text",
+                                                            "label": "(Z)"
+                                                        }
+                                                    ],
+                                                    "type": "collection",
+                                                    "label": "Values in columns",
+                                                    "metadata": [
+                                                        [
+                                                            [
+                                                                "Full Name",
+                                                                "Phone Number",
+                                                                "Services",
+                                                                "Business ",
+                                                                "Appointment Details",
+                                                                "Follow Up ?",
+                                                                "",
+                                                                "conversation_id"
+                                                            ]
+                                                        ]
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "valueInputOption": {
+                                            "mode": "chose",
+                                            "label": "User entered"
+                                        },
+                                        "insertUnformatted": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "mode",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "select",
+                                                "fromAll",
+                                                "map"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertUnformatted",
+                                        "type": "boolean",
+                                        "label": "Unformatted",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "valueInputOption",
+                                        "type": "select",
+                                        "label": "Value input option",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "USER_ENTERED",
+                                                "RAW"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "insertDataOption",
+                                        "type": "select",
+                                        "label": "Insert data option",
+                                        "validate": {
+                                            "enum": [
+                                                "INSERT_ROWS",
+                                                "OVERWRITE"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Drive",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share",
+                                                "team"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "file",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "useColumnHeaders",
+                                        "type": "select",
+                                        "label": "Use column headers as IDs of the columns",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "values",
+                                        "spec": [
+                                            {
+                                                "name": "0",
+                                                "type": "text",
+                                                "label": "Full Name (A)"
+                                            },
+                                            {
+                                                "name": "1",
+                                                "type": "text",
+                                                "label": "Phone Number (B)"
+                                            },
+                                            {
+                                                "name": "2",
+                                                "type": "text",
+                                                "label": "Services (C)"
+                                            },
+                                            {
+                                                "name": "3",
+                                                "type": "text",
+                                                "label": "Business  (D)"
+                                            },
+                                            {
+                                                "name": "4",
+                                                "type": "text",
+                                                "label": "Appointment Details (E)"
+                                            },
+                                            {
+                                                "name": "5",
+                                                "type": "text",
+                                                "label": "Follow Up ? (F)"
+                                            },
+                                            {
+                                                "name": "6",
+                                                "type": "text",
+                                                "label": "(G)"
+                                            },
+                                            {
+                                                "name": "7",
+                                                "type": "text",
+                                                "label": "conversation_id (H)"
+                                            },
+                                            {
+                                                "name": "8",
+                                                "type": "text",
+                                                "label": "(I)"
+                                            },
+                                            {
+                                                "name": "9",
+                                                "type": "text",
+                                                "label": "(J)"
+                                            },
+                                            {
+                                                "name": "10",
+                                                "type": "text",
+                                                "label": "(K)"
+                                            },
+                                            {
+                                                "name": "11",
+                                                "type": "text",
+                                                "label": "(L)"
+                                            },
+                                            {
+                                                "name": "12",
+                                                "type": "text",
+                                                "label": "(M)"
+                                            },
+                                            {
+                                                "name": "13",
+                                                "type": "text",
+                                                "label": "(N)"
+                                            },
+                                            {
+                                                "name": "14",
+                                                "type": "text",
+                                                "label": "(O)"
+                                            },
+                                            {
+                                                "name": "15",
+                                                "type": "text",
+                                                "label": "(P)"
+                                            },
+                                            {
+                                                "name": "16",
+                                                "type": "text",
+                                                "label": "(Q)"
+                                            },
+                                            {
+                                                "name": "17",
+                                                "type": "text",
+                                                "label": "(R)"
+                                            },
+                                            {
+                                                "name": "18",
+                                                "type": "text",
+                                                "label": "(S)"
+                                            },
+                                            {
+                                                "name": "19",
+                                                "type": "text",
+                                                "label": "(T)"
+                                            },
+                                            {
+                                                "name": "20",
+                                                "type": "text",
+                                                "label": "(U)"
+                                            },
+                                            {
+                                                "name": "21",
+                                                "type": "text",
+                                                "label": "(V)"
+                                            },
+                                            {
+                                                "name": "22",
+                                                "type": "text",
+                                                "label": "(W)"
+                                            },
+                                            {
+                                                "name": "23",
+                                                "type": "text",
+                                                "label": "(X)"
+                                            },
+                                            {
+                                                "name": "24",
+                                                "type": "text",
+                                                "label": "(Y)"
+                                            },
+                                            {
+                                                "name": "25",
+                                                "type": "text",
+                                                "label": "(Z)"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Values in columns",
+                                        "metadata": [
+                                            [
+                                                [
+                                                    "Full Name",
+                                                    "Phone Number",
+                                                    "Services",
+                                                    "Business ",
+                                                    "Appointment Details",
+                                                    "Follow Up ?",
+                                                    "",
+                                                    "conversation_id"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Agent knowledge",
+                    "description": "Search uploaded files using semantic similarity to retrieve relevant facts and context needed to answer the user’s question. Use this tool when the answer depends on information contained in the uploaded documents.",
+                    "flow": [
+                        {
+                            "id": 29,
+                            "module": "knowledge:KnowledgeStandAlone",
+                            "version": 1,
+                            "parameters": {},
+                            "mapper": {
+                                "limit": "50",
+                                "query": "{{4.query}}",
+                                "fileIds": [],
+                                "filestorage": [
+                                    "66b83554-bc40-4876-bace-db22caaee42b",
+                                    "ebdecda1-105f-4a66-a91d-a3bdaa4b7b14"
+                                ]
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": -58,
+                                    "y": 622
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "query": {
+                                            "extra": {
+                                                "aiHelp": "A concise natural-language description of the information to look for. The query is embedded and matched by semantic similarity (cosine distance), so it should express intent and meaning, not exact phrasing, keywords, or technical instructions."
+                                            }
+                                        }
+                                    }
+                                },
+                                "expect": [
+                                    {
+                                        "name": "filestorage",
+                                        "type": "filestorage",
+                                        "label": "Knowledge files"
+                                    },
+                                    {
+                                        "name": "query",
+                                        "type": "text",
+                                        "label": "Search query",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "fileIds",
+                                        "type": "hidden",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "limit",
+                                        "type": "number",
+                                        "label": "Limit",
+                                        "required": true,
+                                        "validate": {
+                                            "max": 100,
+                                            "min": 1
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Get Free/Busy Information",
+                    "description": "Returns free/busy information from calendar",
+                    "flow": [
+                        {
+                            "id": 34,
+                            "module": "google-calendar:getFreeBusyInformation",
+                            "version": 5,
+                            "parameters": {
+                                "__IMTCONN__": 8353734
+                            },
+                            "mapper": {
+                                "item": [
+                                    {
+                                        "id": "ayazkall9@gmail.com"
+                                    }
+                                ],
+                                "timeMax": "{{4.timeMax}}",
+                                "timeMin": "{{4.timeMin}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 455,
+                                    "y": 1051
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "item": {
+                                            "mode": "chose",
+                                            "items": [
+                                                {
+                                                    "id": {
+                                                        "mode": "chose",
+                                                        "label": "ayazkall9@gmail.com (Primary Calendar)"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            },
+                                            "label": "My Google connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "timeMin",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Time Range From",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "timeMax",
+                                        "time": true,
+                                        "type": "date",
+                                        "label": "Time Range To",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "item",
+                                        "spec": [
+                                            {
+                                                "mode": "edit",
+                                                "name": "id",
+                                                "type": "select",
+                                                "label": "Calendar ID",
+                                                "dynamic": true,
+                                                "options": [],
+                                                "required": true
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Calendars",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "module": "json:CreateJSON",
+            "version": 1,
+            "parameters": {
+                "type": 461893,
+                "space": ""
+            },
+            "filter": null,
+            "mapper": {
+                "text": "{{4.response}}",
+                "delay": "1000",
+                "number": "{{1.data.key.remoteJid}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 494,
+                    "y": -148
+                },
+                "restore": {
+                    "parameters": {
+                        "type": {
+                            "label": "My data structure"
+                        },
+                        "space": {
+                            "label": "Empty"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "type",
+                        "type": "udt",
+                        "label": "Data structure",
+                        "required": true
+                    },
+                    {
+                        "name": "space",
+                        "type": "select",
+                        "label": "Indentation",
+                        "validate": {
+                            "enum": [
+                                "tab",
+                                "2",
+                                "4"
+                            ]
+                        }
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "number",
+                        "type": "text",
+                        "label": null
+                    },
+                    {
+                        "name": "text",
+                        "type": "text",
+                        "label": null
+                    },
+                    {
+                        "name": "delay",
+                        "type": "number",
+                        "label": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": 15,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "tlsType": "",
+                "apiKeyKeychain": 187619,
+                "authenticationType": "apiKey"
+            },
+            "filter": {
+                "name": "Only continue when mapped value exists",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{17.json}}",
+                            "b": "",
+                            "o": "exist"
+                        }
+                    ]
+                ]
+            },
+            "mapper": {
+                "url": "https://uncontemptibly-bioecologic-irving.ngrok-free.dev/message/sendText/Nawazish",
+                "method": "post",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "rawBodyContent": "{{17.json}}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/json",
+                "requestCompressedContent": true
+            },
+            "metadata": {
+                "designer": {
+                    "x": 794,
+                    "y": -148
+                },
+                "restore": {
+                    "expect": {
+                        "method": {
+                            "mode": "chose",
+                            "label": "POST"
+                        },
+                        "headers": {
+                            "mode": "chose"
+                        },
+                        "contentType": {
+                            "label": "CustomEnter data using a custom content type, such as text/plain."
+                        },
+                        "shareCookies": {
+                            "mode": "chose"
+                        },
+                        "parseResponse": {
+                            "mode": "chose"
+                        },
+                        "allowRedirects": {
+                            "mode": "chose"
+                        },
+                        "paginationType": {
+                            "label": "Empty"
+                        },
+                        "queryParameters": {
+                            "mode": "chose"
+                        },
+                        "stopOnHttpError": {
+                            "mode": "chose"
+                        },
+                        "requestCompressedContent": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "tlsType": {
+                            "label": "Empty"
+                        },
+                        "apiKeyKeychain": {
+                            "label": "Evolution api"
+                        },
+                        "authenticationType": {
+                            "label": "API keyUse when the service requires an API key in the header or query parameters."
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "authenticationType",
+                        "type": "select",
+                        "label": "Authentication type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "noAuth",
+                                "apiKey",
+                                "basicAuth",
+                                "oAuth"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tlsType",
+                        "type": "select",
+                        "label": "Transport layer security (TLS)",
+                        "validate": {
+                            "enum": [
+                                "mTls",
+                                "tls"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "proxyKeychain",
+                        "type": "keychain:proxy",
+                        "label": "Proxy"
+                    },
+                    {
+                        "name": "apiKeyKeychain",
+                        "type": "keychain:apikeyauth",
+                        "label": "Credentials",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "url",
+                        "type": "url",
+                        "label": "URL",
+                        "required": true
+                    },
+                    {
+                        "name": "method",
+                        "type": "select",
+                        "label": "Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "get",
+                                "head",
+                                "post",
+                                "put",
+                                "patch",
+                                "delete",
+                                "options"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "headers",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Name",
+                                    "required": true,
+                                    "validate": {
+                                        "pattern": "^[-!#$%&'*+.^_`|~0-9A-Za-z]+$"
+                                    }
+                                },
+                                {
+                                    "name": "value",
+                                    "type": "text",
+                                    "label": "Value"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Header"
+                        },
+                        "type": "array",
+                        "label": "Headers"
+                    },
+                    {
+                        "name": "queryParameters",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Name",
+                                    "required": true
+                                },
+                                {
+                                    "name": "value",
+                                    "type": "text",
+                                    "label": "Value"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Parameter"
+                        },
+                        "type": "array",
+                        "label": "Query parameters"
+                    },
+                    {
+                        "name": "contentType",
+                        "type": "select",
+                        "label": "Body content type",
+                        "validate": {
+                            "enum": [
+                                "json",
+                                "multipart",
+                                "urlEncoded",
+                                "custom"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "parseResponse",
+                        "type": "boolean",
+                        "label": "Parse response",
+                        "required": true
+                    },
+                    {
+                        "name": "stopOnHttpError",
+                        "type": "boolean",
+                        "label": "Return error if HTTP request fails",
+                        "required": true
+                    },
+                    {
+                        "name": "timeout",
+                        "type": "uinteger",
+                        "label": "Timeout",
+                        "validate": {
+                            "max": 300,
+                            "min": 1
+                        }
+                    },
+                    {
+                        "name": "allowRedirects",
+                        "type": "boolean",
+                        "label": "Allow redirects",
+                        "required": true
+                    },
+                    {
+                        "name": "shareCookies",
+                        "type": "boolean",
+                        "label": "Share cookies with other HTTP modules",
+                        "required": true
+                    },
+                    {
+                        "name": "requestCompressedContent",
+                        "type": "boolean",
+                        "label": "Request compressed content",
+                        "required": true
+                    },
+                    {
+                        "name": "contentTypeValue",
+                        "type": "text",
+                        "label": "Content type value",
+                        "required": true
+                    },
+                    {
+                        "name": "rawBodyContent",
+                        "type": "buffer",
+                        "label": "Body content",
+                        "required": true
+                    },
+                    {
+                        "name": "paginationType",
+                        "type": "select",
+                        "label": "Pagination type",
+                        "validate": {
+                            "enum": [
+                                "offsetBased",
+                                "pageBased",
+                                "urlBased",
+                                "tokenBased"
+                            ]
+                        }
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "data",
+                        "type": "any",
+                        "label": "Data"
+                    },
+                    {
+                        "name": "statusCode",
+                        "type": "number",
+                        "label": "Status Code"
+                    },
+                    {
+                        "name": "headers",
+                        "spec": [
+                            {
+                                "name": "content-length",
+                                "type": "text",
+                                "label": "Content-Length"
+                            },
+                            {
+                                "name": "content-encoding",
+                                "type": "text",
+                                "label": "Content-Encoding"
+                            },
+                            {
+                                "name": "content-type",
+                                "type": "text",
+                                "label": "Content-Type"
+                            },
+                            {
+                                "name": "server",
+                                "type": "text",
+                                "label": "Server"
+                            },
+                            {
+                                "name": "cache-control",
+                                "type": "text",
+                                "label": "Cache-Control"
+                            },
+                            {
+                                "name": "set-cookie",
+                                "spec": {
+                                    "type": "text"
+                                },
+                                "type": "array",
+                                "label": "Set-Cookie"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Headers"
+                    }
+                ]
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
